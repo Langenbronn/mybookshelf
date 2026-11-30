@@ -6,7 +6,7 @@
 A smartphone app for **Android** and **iPhone**, written once in **Kotlin** using
 [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/).
 
-It has a bottom menu with 4 pages: Library, Scan, Places and Settings.
+It has a bottom menu with 5 pages: Library, Scan, Places, People and Settings.
 
 **Scan** reads a book's barcode (ISBN) with the camera, or lets you type the ISBN, and shows
 the book's details (cover, authors, publisher, pages, description) from Google Books, with
@@ -24,6 +24,11 @@ optionally in a place (`scanner/BarcodePhoto*.kt`, `ui/screens/scan/PhotoBatch.k
 Tap **Add to my library** under a found book to save it. The **Library** page lists the saved
 books with all their details. They are stored on the phone (`data/Library.kt`), so they stay
 after closing the app.
+
+**People**: add the people who read your books (first name, last name optional), then choose which
+books each one is reading, from the library or by scanning a book (a new book is added to the library).
+A book is read by one person at a time. Tick a book when they finish it;
+finished books can then be taken back (`data/People.kt`, `ui/screens/people/`).
 
 ## Open the project (Android Studio)
 

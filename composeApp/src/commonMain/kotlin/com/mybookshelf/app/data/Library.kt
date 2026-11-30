@@ -79,6 +79,26 @@ object Library {
         update(_books.value.map { if (it.isbn in isbns) it.copy(placeId = placeId) else it })
     }
 
+    /** Gives several books to a person to read (not finished yet). */
+    fun assignReader(isbns: Set<String>, personId: String) {
+        if (isbns.isEmpty()) return
+        update(_books.value.map { if (it.isbn in isbns) it.copy(reading = Reading(personId)) else it })
+    }
+
+    /** Takes books away from their reader: nobody is reading them any more. */
+    fun removeReader(isbns: Set<String>) {
+        if (isbns.isEmpty()) return
+        update(_books.value.map { if (it.isbn in isbns) it.copy(reading = null) else it })
+    }
+
+    /** Marks a book as read to the end by its reader (or not). Does nothing if nobody is reading it. */
+    fun setFinished(isbn: String, finished: Boolean) {
+        update(_books.value.map { book ->
+            val reading = book.reading
+            if (book.isbn == isbn && reading != null) book.copy(reading = reading.copy(finished = finished)) else book
+        })
+    }
+
     fun remove(isbn: String) {
         update(_books.value.filterNot { it.isbn == isbn })
     }

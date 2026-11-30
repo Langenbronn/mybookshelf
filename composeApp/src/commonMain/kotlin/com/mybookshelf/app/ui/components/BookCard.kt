@@ -40,6 +40,7 @@ import com.mybookshelf.app.data.AgeGroup
 import com.mybookshelf.app.data.BookInfo
 import com.mybookshelf.app.data.BookKind
 import com.mybookshelf.app.data.Origin
+import com.mybookshelf.app.data.People
 import com.mybookshelf.app.data.Places
 import com.mybookshelf.app.data.withId
 import com.mybookshelf.app.data.ReadingLevel
@@ -118,6 +119,12 @@ fun BookCard(
             // Observed, so the name updates when the place is renamed
             val places by Places.places.collectAsState()
             places.withId(book.placeId)?.let { DetailRow("Stored in", it.name) }
+            val people by People.people.collectAsState()
+            book.reading?.let { reading ->
+                people.withId(reading.personId)?.let { person ->
+                    DetailRow("Read by", person.fullName + if (reading.finished) " · finished" else " · reading")
+                }
+            }
 
             book.description?.let { Description(it, shortDescription) }
 

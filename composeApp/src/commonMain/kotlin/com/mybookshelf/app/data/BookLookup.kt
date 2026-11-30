@@ -41,6 +41,8 @@ data class BookInfo(
     val corrections: Corrections? = null,
     /** Where the book is stored (id of a [Place]), null = not set. Optional. */
     val placeId: String? = null,
+    /** Who is reading the book, and whether they finished it (null = nobody). */
+    val reading: Reading? = null,
 )
 
 /**

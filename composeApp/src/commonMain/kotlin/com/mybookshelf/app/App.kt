@@ -30,6 +30,7 @@ import com.mybookshelf.app.ui.components.BookshelfStrip
 import com.mybookshelf.app.ui.components.Gnome
 import com.mybookshelf.app.ui.components.ImportStatusDialog
 import com.mybookshelf.app.ui.screens.library.LibraryScreen
+import com.mybookshelf.app.ui.screens.people.PeopleScreen
 import com.mybookshelf.app.ui.screens.places.PlacesScreen
 import com.mybookshelf.app.ui.screens.scan.ScanScreen
 import com.mybookshelf.app.ui.screens.SettingsScreen
@@ -108,6 +109,7 @@ fun App() {
                     Screen.Scan -> ScanScreen()
                     Screen.Library -> LibraryScreen(onScan = { currentScreen = Screen.Scan })
                     Screen.Places -> PlacesScreen()
+                    Screen.People -> PeopleScreen()
                     Screen.Settings -> SettingsScreen()
                 }
             }
