@@ -50,6 +50,7 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.play.services.code.scanner)
+            implementation(libs.mlkit.barcode.scanning)
         }
         // iOS-only code
         iosMain.dependencies {

@@ -15,6 +15,12 @@ Open Library as a fallback.
   "Google Play" system image, or type the ISBN by hand).
 - iOS: uses the camera directly (`scanner/BarcodeScanner.ios.kt`); permission text is in `Info.plist`.
 
+**Photo of several books** (also on the Scan page): lay several books flat, barcodes up, and take
+one photo. Every barcode in it is looked up, and a checklist lets you add the books at once,
+optionally in a place (`scanner/BarcodePhoto*.kt`, `ui/screens/scan/PhotoBatch.kt`).
+- Android: the phone's camera app takes the photo, ML Kit reads the barcodes (offline).
+- iOS: Apple's camera screen takes the photo (photo library on the simulator), Vision reads the barcodes.
+
 Tap **Add to my library** under a found book to save it. The **Library** page lists the saved
 books with all their details. They are stored on the phone (`data/Library.kt`), so they stay
 after closing the app.

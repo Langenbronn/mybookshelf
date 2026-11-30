@@ -121,7 +121,7 @@ internal fun QuickAddOptions(
 
 /** A button showing the chosen place; tapping it opens the list of places (+ "No place"). */
 @Composable
-private fun PlaceChooser(places: List<Place>, place: Place?, onPlaceChange: (Place?) -> Unit, modifier: Modifier) {
+internal fun PlaceChooser(places: List<Place>, place: Place?, onPlaceChange: (Place?) -> Unit, modifier: Modifier) {
     var open by remember { mutableStateOf(false) }
     // The Box keeps the menu next to its button
     Box(modifier) {

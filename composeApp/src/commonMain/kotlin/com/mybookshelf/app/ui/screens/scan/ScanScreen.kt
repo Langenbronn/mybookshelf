@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -37,9 +38,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.mybookshelf.app.data.BookInfo
 import com.mybookshelf.app.data.BookLookup
+import com.mybookshelf.app.data.Place
 import com.mybookshelf.app.data.Places
 import com.mybookshelf.app.data.withId
+import com.mybookshelf.app.scanner.BarcodePhotoHost
 import com.mybookshelf.app.scanner.BarcodeScannerHost
+import com.mybookshelf.app.scanner.PhotoScanResult
 import com.mybookshelf.app.scanner.ScanResult
 import com.mybookshelf.app.ui.components.GnomeLoader
 import com.mybookshelf.app.ui.components.GnomeMessage
@@ -56,6 +60,10 @@ internal sealed interface LookupState {
     data class Failed(val message: String) : LookupState
     /** Quick add: the scanned book went straight into the library. */
     data class QuickAdded(val book: BookInfo, val result: QuickResult) : LookupState
+    /** Photo of several books: the books found, to choose which ones to add (see PhotoBatch.kt). */
+    data class PhotoBooks(val books: List<PhotoBook>) : LookupState
+    /** Photo of several books: [count] books were added (or stored in [place]). */
+    data class PhotoAdded(val count: Int, val place: Place?) : LookupState
 }
 
 private const val NETWORK_ERROR = "Could not reach the book servers. Check your internet connection."
@@ -65,11 +73,13 @@ private const val NETWORK_ERROR = "Could not reach the book servers. Check your 
  * and show what we know about the book.
  *
  * With "Quick add" on, a scanned book goes straight into the library (see QuickAdd.kt).
+ * "Photo of several books" reads all the barcodes in one photo (see PhotoBatch.kt).
  * The search results and the found book are drawn in ScanResults.kt.
  */
 @Composable
 fun ScanScreen() {
     var scanning by remember { mutableStateOf(false) }
+    var takingPhoto by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var state by remember { mutableStateOf<LookupState>(LookupState.Idle) }
     // The last list of results, to come back to it after opening a book
@@ -146,6 +156,12 @@ fun ScanScreen() {
         }
     }
 
+    /** A photo of several books was taken: looks up every barcode in it. */
+    fun onPhoto(codes: List<String>) {
+        lastResults = null
+        load { lookUpPhotoBooks(codes) }
+    }
+
     Box(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -163,7 +179,13 @@ fun ScanScreen() {
                 onClick = { scanning = true },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
             ) {
-                Text(if (quickAdd) "Scan & add to my library" else "Scan a barcode")
+                Text(if (quickAdd) "Scan & add to my library" else "Scan one book")
+            }
+            OutlinedButton(
+                onClick = { takingPhoto = true },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) {
+                Text("Photo of several books")
             }
 
             // Manual search: ISBN, title or author
@@ -186,7 +208,9 @@ fun ScanScreen() {
             when (val s = state) {
                 LookupState.Idle -> GnomeMessage(
                     GnomePose.Searching,
-                    "Scan the barcode on the back of a book, or search by ISBN, title or author.",
+                    "Scan the barcode on the back of a book, or search by ISBN, title or author.\n\n" +
+                        "To add several books at once, lay them flat with their barcodes up " +
+                        "and take one photo.",
                     messageModifier,
                 )
                 LookupState.Loading -> Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) {
@@ -206,6 +230,14 @@ fun ScanScreen() {
                 is LookupState.NotFound -> GnomeMessage(GnomePose.Confused, s.message, messageModifier)
                 is LookupState.Failed -> GnomeMessage(GnomePose.Confused, s.message, messageModifier, isError = true)
                 is LookupState.QuickAdded -> QuickAddedBook(s.book, s.result, onScanNext = { scanning = true })
+                is LookupState.PhotoBooks -> PhotoBooksList(
+                    s,
+                    places = places,
+                    initialPlace = quickPlace,
+                    onAdded = { count, place -> state = LookupState.PhotoAdded(count, place) },
+                    onNewPhoto = { takingPhoto = true },
+                )
+                is LookupState.PhotoAdded -> PhotoBooksAdded(s, onNewPhoto = { takingPhoto = true })
             }
         }
 
@@ -216,6 +248,16 @@ fun ScanScreen() {
                 is ScanResult.Success -> onScanned(result.code)
                 is ScanResult.Error -> state = LookupState.Failed(result.message)
                 ScanResult.Cancelled -> Unit
+            }
+        }
+
+        // Camera for a photo of several books
+        BarcodePhotoHost(active = takingPhoto) { result ->
+            takingPhoto = false
+            when (result) {
+                is PhotoScanResult.Success -> onPhoto(result.codes)
+                is PhotoScanResult.Error -> state = LookupState.Failed(result.message)
+                PhotoScanResult.Cancelled -> Unit
             }
         }
     }
