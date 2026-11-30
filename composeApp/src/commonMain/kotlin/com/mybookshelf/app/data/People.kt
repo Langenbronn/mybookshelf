@@ -22,12 +22,13 @@ data class Person(
 
 /**
  * A person is reading this book ([BookInfo.reading]).
- * [finished] = they read it to the end, so the book can be taken away from them.
+ * When they give it back, the reading goes into their [ReadingHistory].
  */
 @Serializable
 data class Reading(
     val personId: String,
-    val finished: Boolean = false,
+    /** Day the book was given to the person, e.g. "2026-11-30" (null for books given before this was saved). */
+    val startedOn: String? = null,
 )
 
 /** The person with this [id] in the list (null if none). Same idea as `List<Place>.withId`. */
@@ -62,9 +63,13 @@ object People {
         update(_people.value.map { if (it.id == id) it.copy(firstName = first, lastName = lastName.trim()) else it })
     }
 
-    /** Deletes a person. The books they were reading stay in the library, with no reader. */
+    /**
+     * Deletes a person and their reading history.
+     * The books they were reading stay in the library, with no reader.
+     */
     fun remove(id: String) {
         Library.removeReader(Library.books.value.filter { it.reading?.personId == id }.map { it.isbn }.toSet())
+        ReadingHistory.removePerson(id)
         update(_people.value.filterNot { it.id == id })
     }
 

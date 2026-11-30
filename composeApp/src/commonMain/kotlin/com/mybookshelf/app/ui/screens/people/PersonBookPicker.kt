@@ -139,7 +139,7 @@ internal fun PersonBookPicker(person: Person, people: List<Person>, books: List<
                         .alpha(if (enabled) 1f else 0.4f),
                     details = when {
                         reader == null -> null
-                        reader.id == person.id -> if (book.reading?.finished == true) "Finished" else "Reading it"
+                        reader.id == person.id -> "Reading it"
                         else -> "Read by ${reader.fullName} — take it back there first"
                     },
                     leading = { Checkbox(checked = isTicked, onCheckedChange = null, enabled = enabled) },
@@ -151,7 +151,7 @@ internal fun PersonBookPicker(person: Person, people: List<Person>, books: List<
         SaveBar(
             onCancel = onDone,
             onSave = {
-                // Only the NEW books: the ones they already had keep their "finished" box
+                // Only the NEW books: the ones they already had keep their start date
                 Library.assignReader(ticked - alreadyTheirs, person.id)
                 Library.removeReader(alreadyTheirs - ticked)   // un-ticked: taken away from them
                 onDone()

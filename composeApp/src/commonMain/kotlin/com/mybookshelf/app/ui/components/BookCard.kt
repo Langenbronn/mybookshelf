@@ -122,7 +122,7 @@ fun BookCard(
             val people by People.people.collectAsState()
             book.reading?.let { reading ->
                 people.withId(reading.personId)?.let { person ->
-                    DetailRow("Read by", person.fullName + if (reading.finished) " · finished" else " · reading")
+                    DetailRow("Read by", person.fullName + (reading.startedOn?.let { " · since $it" } ?: ""))
                 }
             }
 

@@ -27,8 +27,10 @@ after closing the app.
 
 **People**: add the people who read your books (first name, last name optional), then choose which
 books each one is reading, from the library or by scanning a book (a new book is added to the library).
-A book is read by one person at a time. Tick a book when they finish it;
-finished books can then be taken back (`data/People.kt`, `ui/screens/people/`).
+A book is read by one person at a time. To give books back, tick them and tap **Return**, then say
+which ones were finished. Each returned book goes into the person's history with its level at that
+moment, and a chart shows the levels of the books they read over time
+(`data/People.kt`, `data/ReadingHistory.kt`, `ui/screens/people/`).
 
 ## Open the project (Android Studio)
 

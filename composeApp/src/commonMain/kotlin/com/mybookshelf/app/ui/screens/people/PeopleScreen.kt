@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.mybookshelf.app.data.Library
 import com.mybookshelf.app.data.People
 import com.mybookshelf.app.data.Person
+import com.mybookshelf.app.data.ReadingHistory
 import com.mybookshelf.app.data.withId
 import com.mybookshelf.app.scanner.BarcodeScannerHost
 import com.mybookshelf.app.scanner.ScanResult
@@ -33,12 +34,14 @@ import kotlinx.coroutines.launch
 
 /**
  * People page: the people who read books of the library, and what each one is reading.
- * A book is read by one person at a time. When they finish it, it can be taken away from them.
+ * A book is read by one person at a time. When they give it back, it goes into their history
+ * (ReadingHistory), with its level at that moment.
  *
  * Three views inside this tab, each in its own file (same idea as the Places page):
  *   1. PersonList.kt        — the list of people,
- *   2. PersonDetail.kt      — one person, the books they are reading and the ones they finished,
- *   3. PersonBookPicker.kt  — tick one or several books for that person to read.
+ *   2. PersonDetail.kt      — one person: the books they are reading, their progress chart, their history,
+ *   3. PersonBookPicker.kt  — tick one or several books for that person to read,
+ *   4. ReturnBooks.kt       — the ticked books are given back: finished or not?
  * A book can also be scanned from a person's page to give it to them (PersonScan.kt).
  * This file decides which view is shown and holds the dialogs.
  */
@@ -50,6 +53,11 @@ fun PeopleScreen() {
     var openPersonId by rememberSaveable { mutableStateOf<String?>(null) }
     // true = choosing which books the open person reads
     var picking by rememberSaveable { mutableStateOf(false) }
+    // Books ticked on the person's page, to give them back
+    var toReturn by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    // true = asking which of the ticked books were finished
+    var returning by rememberSaveable { mutableStateOf(false) }
+    val history by ReadingHistory.returned.collectAsState()
     // Dialogs
     var showNewPerson by remember { mutableStateOf(false) }
     var personToRename by remember { mutableStateOf<Person?>(null) }
@@ -86,7 +94,7 @@ fun PeopleScreen() {
             openPerson == null -> PersonList(
                 people = people,
                 books = books,
-                onOpen = { openPersonId = it.id; picking = false },
+                onOpen = { openPersonId = it.id; picking = false; returning = false; toReturn = emptyList() },
                 onNew = { showNewPerson = true },
             )
             picking -> PersonBookPicker(
@@ -95,10 +103,20 @@ fun PeopleScreen() {
                 books = books,
                 onDone = { picking = false },
             )
+            returning -> ReturnBooks(
+                person = openPerson,
+                books = books.filter { it.isbn in toReturn && it.reading?.personId == openPerson.id },
+                onDone = { returning = false; toReturn = emptyList() },
+            )
             else -> PersonDetail(
                 person = openPerson,
                 books = books.filter { it.reading?.personId == openPerson.id },
-                onBack = { openPersonId = null },
+                history = history.filter { it.personId == openPerson.id },
+                selected = toReturn.toSet(),
+                onToggle = { isbn -> toReturn = if (isbn in toReturn) toReturn - isbn else toReturn + isbn },
+                onClearSelection = { toReturn = emptyList() },
+                onReturn = { returning = true },
+                onBack = { openPersonId = null; toReturn = emptyList() },
                 onPick = { picking = true },
                 onScan = { scanning = true },
                 lookingUp = lookingUp,
@@ -147,7 +165,12 @@ fun PeopleScreen() {
         AlertDialog(
             onDismissRequest = { personToDelete = null },
             title = { Text("Delete this person?") },
-            text = { Text("${person.fullName} will be deleted. The books they were reading stay in your library.") },
+            text = {
+                Text(
+                    "${person.fullName} will be deleted, with their reading history. " +
+                        "The books they were reading stay in your library.",
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     People.remove(person.id)
