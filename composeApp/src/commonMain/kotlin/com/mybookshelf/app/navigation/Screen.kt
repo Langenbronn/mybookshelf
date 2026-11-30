@@ -2,7 +2,6 @@ package com.mybookshelf.app.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -24,6 +23,5 @@ enum class Screen(val title: String, val icon: ImageVector, val gnome: GnomePose
     Library("Library", Icons.AutoMirrored.Filled.List, GnomePose.Reading),
     Scan("Scan", Icons.Filled.Search, GnomePose.Searching),
     Places("Places", Icons.Filled.Place, GnomePose.Carrying),
-    Favorites("Favorites", Icons.Filled.Favorite, GnomePose.Love),
     Settings("Settings", Icons.Filled.Settings, GnomePose.Tea),
 }

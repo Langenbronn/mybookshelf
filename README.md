@@ -6,7 +6,7 @@
 A smartphone app for **Android** and **iPhone**, written once in **Kotlin** using
 [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/).
 
-It has a bottom menu with 5 pages: Library, Scan, Places, Favorites and Settings.
+It has a bottom menu with 4 pages: Library, Scan, Places and Settings.
 
 **Scan** reads a book's barcode (ISBN) with the camera, or lets you type the ISBN, and shows
 the book's details (cover, authors, publisher, pages, description) from Google Books, with
