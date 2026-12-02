@@ -27,11 +27,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mybookshelf.app.data.BookBand
 import com.mybookshelf.app.data.BookInfo
 import com.mybookshelf.app.data.BookSearch
 import com.mybookshelf.app.data.Library
 import com.mybookshelf.app.data.Place
 import com.mybookshelf.app.data.withId
+import com.mybookshelf.app.ui.components.BookBandFilter
 import com.mybookshelf.app.ui.components.BookRow
 import com.mybookshelf.app.ui.components.GnomeMessage
 import com.mybookshelf.app.ui.components.GnomePose
@@ -44,6 +46,7 @@ import com.mybookshelf.app.ui.components.SaveBar
  * - Books already there start ticked; un-ticking one takes it out of the place.
  * - Books stored in ANOTHER place are greyed out: a book can only be in one place,
  *   so it must be taken out of its current place first.
+ * - Search and reading level (book bands) filters, like on the Library page.
  * - Nothing changes until "Save".
  */
 @Composable
@@ -51,7 +54,8 @@ internal fun PlaceBookPicker(place: Place, places: List<Place>, books: List<Book
     val alreadyHere = remember(place.id) { books.filter { it.placeId == place.id }.map { it.isbn }.toSet() }
     var ticked by remember(place.id) { mutableStateOf(alreadyHere) }
     var query by rememberSaveable { mutableStateOf("") }
-    val shown = remember(books, query) { BookSearch.filter(books, query) }
+    var bandFilter by remember { mutableStateOf(emptySet<BookBand>()) }
+    val shown = remember(books, query, bandFilter) { BookSearch.filter(books, query, bandFilter) }
 
     /** true if the book can be ticked: it is in no place, or already in this one. */
     fun canBeTicked(book: BookInfo): Boolean = places.withId(book.placeId).let { it == null || it.id == place.id }
@@ -75,13 +79,18 @@ internal fun PlaceBookPicker(place: Place, places: List<Place>, books: List<Book
             placeholder = "Search title, author…",
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
+        BookBandFilter(
+            selected = bandFilter,
+            onChange = { bandFilter = it },
+            modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp),
+        )
 
-        // "Select all": ticks every book shown (respects the search) that can be ticked
+        // "Select all": ticks every book shown (respects the search and filter) that can be ticked
         val tickable = shown.filter(::canBeTicked).map { it.isbn }.toSet()
         val allTicked = tickable.isNotEmpty() && ticked.containsAll(tickable)
         SelectAllRow(
             checked = allTicked,
-            label = if (query.isBlank()) "Select all" else "Select all results",
+            label = if (query.isBlank() && bandFilter.isEmpty()) "Select all" else "Select all results",
             selectedCount = ticked.size,
             onClick = { ticked = if (allTicked) ticked - tickable else ticked + tickable },
         )
